@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeadLens — B2B Lead Scoring</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#667085;--line:#e6eaf0;--blue:#3659d9;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+header{background:#111a35;color:white;padding:28px max(22px,calc((100% - 1120px)/2))}
+header .tag{color:#aebcfb;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+h1{margin:6px 0;font-size:30px}header p{margin:0;color:#cbd3e8;max-width:700px}
+main{max-width:1120px;margin:26px auto;padding:0 20px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.metric,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 4px 18px #17203308}
+.metric small{color:var(--muted)}.metric strong{display:block;font-size:27px;margin-top:5px}
+.layout{display:grid;grid-template-columns:330px 1fr;gap:16px}
+h2{font-size:17px;margin:0 0 14px}.field{margin:12px 0}.field label{display:block;font-size:13px;color:#475467;margin-bottom:5px}
+input,select{width:100%;padding:10px 11px;border:1px solid #d7dce5;border-radius:8px;background:white;color:var(--ink);font:inherit}
+button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#edf0ff;color:#2b45b4}button:hover{filter:brightness(.96)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.note{font-size:12px;color:var(--muted);margin-top:12px}
+.toolbar{display:flex;gap:10px;margin-bottom:12px}.toolbar input{flex:1}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}th{color:#667085;font-weight:650}
+.score{font-weight:750}.high{color:var(--green)}.medium{color:#b7791f}.low{color:#667085}
+.pill{font-size:11px;padding:3px 7px;border-radius:20px;background:#eef2ff;color:#3449a8}
+footer{max-width:1120px;margin:16px auto 32px;padding:0 20px;color:#7b8495;font-size:12px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:1fr}.toolbar{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="tag">AI-assisted sales workflow · prototype</div><h1>LeadLens</h1>
+<p>Prioritize B2B prospects with a transparent, editable lead-scoring model. Explore sample companies, adjust fit criteria, and export your ranked list.</p></header>
+<main>
+<section class="metrics">
+<div class="metric"><small>Prospects evaluated</small><strong id="count">8</strong></div>
+<div class="metric"><small>High-priority leads</small><strong id="highCount">—</strong></div>
+<div class="metric"><small>Average score</small><strong id="avgScore">—</strong></div>
+</section>
+<div class="layout">
+<section class="panel">
+<h2>Scoring preferences</h2>
+<div class="field"><label for="industry">Target industry</label><select id="industry"><option value="Any">Any industry</option><option>SaaS</option><option>Healthcare</option><option>Financial Services</option><option>Manufacturing</option><option>Retail</option></select></div>
+<div class="field"><label for="size">Preferred company size</label><select id="size"><option value="Any">Any size</option><option value="Small">1–50 employees</option><option value="Mid">51–500 employees</option><option value="Large">501+ employees</option></select></div>
+<div class="field"><label for="region">Target region</label><select id="region"><option value="Any">Any region</option><option>North America</option><option>Europe</option><option>Asia-Pacific</option></select></div>
+<div class="field"><label for="intent">Buying-intent signal</label><select id="intent"><option value="Any">Any signal</option><option>High</option><option>Medium</option><option>Low</option></select></div>
+<div class="actions"><button id="scoreBtn">Recalculate scores</button><button class="secondary" id="resetBtn">Reset</button></div>
+<p class="note">Scoring is a simple rules-based demonstration: industry fit (30), company-size fit (25), region fit (15), buying intent (30). It is not a predictive model.</p>
+</section>
+<section class="panel">
+<div class="toolbar"><input id="search" placeholder="Search company or contact…" aria-label="Search prospects"><button class="secondary" id="exportBtn">Export CSV</button></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Company / contact</th><th>Industry</th><th>Size</th><th>Intent</th><th>Score</th><th>Priority</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note" id="shown"></p>
+</section>
+</div>
+</main>
+<footer>Demo data only. No real people, contact details, enrichment, or external database is used. Validate data provenance, consent, and applicable privacy rules before using any real contact data.</footer>
+<script>
+const prospects=[
+{name:"Northstar Cloud",contact:"Maya Chen",industry:"SaaS",size:"Mid",region:"North America",intent:"High"},
+{name:"MedAxis Systems",contact:"Arjun Rao",industry:"Healthcare",size:"Large",region:"Asia-Pacific",intent:"High"},
+{name:"LedgerSpring",contact:"Olivia Martin",industry:"Financial Services",size:"Mid",region:"Europe",intent:"Medium"},
+{name:"ForgeWorks",contact:"Noah Patel",industry:"Manufacturing",size:"Large",region:"North America",intent:"Low"},
+{name:"CartBloom",contact:"Sofia Garcia",industry:"Retail",size:"Small",region:"Europe",intent:"High"},
+{name:"BrightStack",contact:"Ethan Kim",industry:"SaaS",size:"Small",region:"Asia-Pacific",intent:"Medium"},
+{name:"Cedar Health",contact:"Amira Hassan",industry:"Healthcare",size:"Mid",region:"Europe",intent:"Low"},
+{name:"SummitPay",contact:"Lucas Brown",industry:"Financial Services",size:"Large",region:"North America",intent:"High"}
+];
+const $=id=>document.getElementById(id);
+function calculate(p){
+ const industry=$("industry").value,size=$("size").value,region=$("region").value,intent=$("intent").value;
+ let s=0;s+=industry==="Any"||industry===p.industry?30:0;
+ s+=size==="Any"||size===p.size?25:0;
+ s+=region==="Any"||region===p.region?15:0;
+ s+=intent==="Any"||intent===p.intent?30:0;
+ return s;
+}
+let scored=[];
+function render(){
+ scored=prospects.map(p=>({...p,score:calculate(p)})).sort((a,b)=>b.score-a.score);
+ const q=$("search").value.toLowerCase();
+ const filtered=scored.filter(p=>(p.name+" "+p.contact).toLowerCase().includes(q));
+ $("rows").innerHTML=filtered.map(p=>{let level=p.score>=75?"High":p.score>=45?"Medium":"Low";return `<tr><td><b>${p.name}</b><br><span style="color:#667085">${p.contact}</span></td><td>${p.industry}</td><td>${p.size}</td><td>${p.intent}</td><td class="score">${p.score}/100</td><td><span class="pill ${level.toLowerCase()}">${level}</span></td></tr>`}).join("");
+ $("count").textContent=prospects.length;$("highCount").textContent=scored.filter(p=>p.score>=75).length;
+ $("avgScore").textContent=Math.round(scored.reduce((a,p)=>a+p.score,0)/scored.length)+"/100";
+ $("shown").textContent=`Showing ${filtered.length} of ${prospects.length} sample prospects · sorted by score`;
+}
+["industry","size","region","intent"].forEach(id=>$(id).addEventListener("change",render));
+$("scoreBtn").addEventListener("click",render);$("search").addEventListener("input",render);
+$("resetBtn").addEventListener("click",()=>{["industry","size","region","intent"].forEach(id=>$(id).value="Any");$("search").value="";render()});
+$("exportBtn").addEventListener("click",()=>{const header=["Company","Contact","Industry","Size","Region","Intent","Score"];const lines=[header,...scored.map(p=>[p.name,p.contact,p.industry,p.size,p.region,p.intent,p.score])].map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(","));const blob=new Blob([lines.join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="leadlens-ranked-prospects.csv";a.click();URL.revokeObjectURL(a.href)});
+render();
+</script>
+</body></html>

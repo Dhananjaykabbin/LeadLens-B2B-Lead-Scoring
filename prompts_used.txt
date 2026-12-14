@@ -1,0 +1,16 @@
+LeadLens — AI build prompts
+
+Prompt 1 — Product and growth strategy
+Act as a B2B SaaS growth strategist. Suggest five ranked, practical growth ideas for a B2B contact-data tool. Prioritize ideas by impact, effort, and ability to validate quickly. Include a short rationale and one measurable validation metric for each. Avoid unsupported market-size claims.
+
+Prompt 2 — Select one idea
+Choose an idea that can be demonstrated without purchasing contact data or accessing real people's personal information. Turn it into a small, testable prototype. State the target user, core workflow, assumptions, and what the prototype will and will not do.
+
+Prompt 3 — Build the prototype
+Create a responsive, self-contained web app called LeadLens. It should demonstrate transparent rules-based B2B lead scoring using fictional sample company records only. Let a user select target industry, company size, region, and buying-intent signal; calculate a score out of 100; rank prospects; search the list; and export CSV. Use clear explanations of the scoring weights and label the data as fictional. Do not scrape, enrich, or expose real contact data. Use accessible labels and mobile-friendly styling.
+
+Prompt 4 — Review and improve
+Review the app for broken interactions, misleading claims, privacy risks, accessibility, and responsive layout. Ensure the score updates when filters change, reset works, search works, and CSV export downloads the ranked data. Clearly explain that this is a rules-based demo, not a predictive AI model.
+
+Implementation note
+The delivered prototype is a static HTML demo with fictional records. The prompts document the build instructions; it does not claim that an external AI service was called or that a production contact-data system was deployed.
