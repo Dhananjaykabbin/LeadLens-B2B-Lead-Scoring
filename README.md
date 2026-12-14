@@ -22,4 +22,4 @@ All sample companies and contacts are fictional. This is a rules-based prototype
 
 ## Files
 - `index.html` — working prototype
-- `prompts_used.txt` — prompts used to specify and review the prototype
+- `prompts_used.txt` — prompts used to specify and review the prototype.
